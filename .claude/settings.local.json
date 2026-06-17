@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell(gh api -X POST repos/sener48-ops/todo-app/pages -f \"source[branch]=main\" -f \"source[path]=/\" 2>&1)",
-      "Bash(curl -s -X DELETE https://vmkgqpeqdhiyzhjrqrhf.supabase.co/rest/v1/todos?id=eq.1 -H 'apikey: sb_publishable_JwAZtRQi6lDyEUP0Xkej7g_sRDYjTq_' -H 'Authorization: Bearer sb_publishable_JwAZtRQi6lDyEUP0Xkej7g_sRDYjTq_')",
-      "Bash(curl -s https://vmkgqpeqdhiyzhjrqrhf.supabase.co/rest/v1/todos?select=* -H 'apikey: sb_publishable_JwAZtRQi6lDyEUP0Xkej7g_sRDYjTq_' -H 'Authorization: Bearer sb_publishable_JwAZtRQi6lDyEUP0Xkej7g_sRDYjTq_')"
-    ]
-  }
-}
