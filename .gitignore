@@ -1,0 +1,5 @@
+# Supabase yerel/gizli dosyaları
+supabase/.branches
+supabase/.temp
+.env
+.env.local

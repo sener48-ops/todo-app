@@ -1,3 +1,6 @@
+// Supabase istemcisini oluştur (config.js içindeki bilgilerle)
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const form = document.getElementById("todo-form");
 const input = document.getElementById("todo-input");
 const list = document.getElementById("todo-list");
@@ -5,11 +8,69 @@ const itemCount = document.getElementById("item-count");
 const clearBtn = document.getElementById("clear-completed");
 const filterBtns = document.querySelectorAll(".filter-btn");
 
-let todos = JSON.parse(localStorage.getItem("todos")) || [];
+let todos = [];
 let filter = "all";
 
-function save() {
-  localStorage.setItem("todos", JSON.stringify(todos));
+// --- Veritabanı işlemleri ---
+
+async function loadTodos() {
+  const { data, error } = await db
+    .from("todos")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    showError("Görevler yüklenemedi: " + error.message);
+    return;
+  }
+  todos = data;
+  render();
+}
+
+async function addTodo(text) {
+  const { error } = await db.from("todos").insert({ text });
+  if (error) {
+    showError("Görev eklenemedi: " + error.message);
+    return;
+  }
+  await loadTodos();
+}
+
+async function toggle(id, completed) {
+  const { error } = await db.from("todos").update({ completed }).eq("id", id);
+  if (error) {
+    showError("Görev güncellenemedi: " + error.message);
+    return;
+  }
+  await loadTodos();
+}
+
+async function remove(id) {
+  const { error } = await db.from("todos").delete().eq("id", id);
+  if (error) {
+    showError("Görev silinemedi: " + error.message);
+    return;
+  }
+  await loadTodos();
+}
+
+async function clearCompleted() {
+  const { error } = await db.from("todos").delete().eq("completed", true);
+  if (error) {
+    showError("Temizlenemedi: " + error.message);
+    return;
+  }
+  await loadTodos();
+}
+
+// --- Arayüz ---
+
+function showError(message) {
+  list.innerHTML = "";
+  const li = document.createElement("li");
+  li.className = "empty";
+  li.textContent = "⚠️ " + message;
+  list.appendChild(li);
 }
 
 function render() {
@@ -35,7 +96,7 @@ function render() {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = todo.completed;
-    checkbox.addEventListener("change", () => toggle(todo.id));
+    checkbox.addEventListener("change", () => toggle(todo.id, checkbox.checked));
 
     const span = document.createElement("span");
     span.className = "text";
@@ -55,24 +116,7 @@ function render() {
   itemCount.textContent = `${remaining} görev kaldı`;
 }
 
-function addTodo(text) {
-  todos.push({ id: Date.now(), text, completed: false });
-  save();
-  render();
-}
-
-function toggle(id) {
-  const todo = todos.find((t) => t.id === id);
-  if (todo) todo.completed = !todo.completed;
-  save();
-  render();
-}
-
-function remove(id) {
-  todos = todos.filter((t) => t.id !== id);
-  save();
-  render();
-}
+// --- Olaylar ---
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -83,11 +127,7 @@ form.addEventListener("submit", (e) => {
   input.focus();
 });
 
-clearBtn.addEventListener("click", () => {
-  todos = todos.filter((t) => !t.completed);
-  save();
-  render();
-});
+clearBtn.addEventListener("click", clearCompleted);
 
 filterBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -98,4 +138,5 @@ filterBtns.forEach((btn) => {
   });
 });
 
-render();
+// Başlangıçta görevleri yükle
+loadTodos();
